@@ -2,11 +2,12 @@
 
 A small, open-source self-monitoring tool for anxiety. Inspired by the Fear & Greed Index: one overall score, plus a breakdown of what contributes to it.
 
-- Define your own sources of anxiety (up to 8) and how strongly each usually affects you (weight).
+- Rate how settled you feel in six areas of life (sleep and meals, habits, body, people, work, mindset). Higher always means more peace and calm.
+- Rename, add or remove areas (up to 8) and set how much each one matters to you.
 - Record a daily check-in with an optional note.
 - Review a calendar and a trend chart over 14, 30 or 90 days.
 
-**Live demo:** https://vorTau9.github.io/anxious-safe-index/
+**Live demo:** https://YOUR-USERNAME.github.io/anxious-safe-index/
 
 ## Privacy
 
@@ -26,9 +27,11 @@ then visit http://localhost:8000.
 
 ## How the score works
 
-`index = 100 − (sum of intensity × weight) / (sum of 10 × weight) × 100`
+Each area is rated 0 (struggling) to 10 (settled) and has an importance weight from 1 to 5.
 
-0 means maximum anxiety load, 100 means none. Each source's share of the load is its intensity × weight divided by the total.
+`index = sum(rating × weight) / sum(10 × weight) × 100`
+
+0 means maximum anxiety, 100 means fully settled. The "strain" breakdown shows each area's share of (10 − rating) × weight.
 
 ## Disclaimer
 
