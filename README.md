@@ -7,7 +7,7 @@ A small, open-source self-monitoring tool for anxiety. Inspired by the Fear & Gr
 - Record a daily check-in with an optional note.
 - Review a calendar and a trend chart over 14, 30 or 90 days.
 
-**Live demo:** https://YOUR-USERNAME.github.io/anxious-safe-index/
+**Live demo:** https://vortau9.github.io/anxious-safe-index/
 
 ## Privacy
 
