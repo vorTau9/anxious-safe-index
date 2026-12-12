@@ -18,7 +18,7 @@ A small, open-source self-monitoring tool for anxiety. Inspired by the Fear & Gr
 ## Run locally
 
 The whole app is one file, `index.html`. Download it to use it offline:
-1. Open the latest release: https://github.com/vortau/anxious-safe-index/releases/latest
+1. Open the latest release: https://github.com/vortau9/anxious-safe-index/releases/latest
 2. Download `index.html`.
 3. Double-click the file to open it in your browser. No installation or internet connection is needed.
 
