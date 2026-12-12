@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Anxious–Safe Index</title>
+<title>Calm Compass</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mut:#6b7280;--line:#e5e2da;--acc:#3b6ea5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -39,61 +39,71 @@ textarea{width:100%;resize:vertical}
 .sw{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.sw span{display:flex;align-items:center;gap:4px}
 .scroll{overflow-x:auto}.stat{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:8px 0}.stat b{color:var(--tx);font-size:18px;display:block}
 .srcrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.srcrow input[type=text]{flex:1}
-.msg{font-size:13px;color:var(--mut);margin-top:6px}.lab{font-size:13px;color:var(--mut);margin-top:10px}.comp input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}.desc{font-size:13px;color:var(--mut);margin:2px 0 0}.srcrow{flex-wrap:wrap}.srcrow .dsc{flex-basis:100%}
+#gd p{margin:6px 0}#gd li{margin:2px 0}summary{cursor:pointer}.msg{font-size:13px;color:var(--mut);margin-top:6px}.lab{font-size:13px;color:var(--mut);margin-top:10px}.comp input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}.desc{font-size:13px;color:var(--mut);margin:2px 0 0}.srcrow{flex-wrap:wrap}.srcrow .dsc{flex-basis:100%}
 .note{font-size:12px;color:var(--mut);text-align:center;margin:4px 8px 20px}
 </style>
 </head>
 <body>
 <main>
-<h1>Anxious–Safe Index</h1>
+<h1>Calm Compass</h1>
 <p class="sub">A self-monitoring tool: rate how settled you feel in each area of life, record a daily check-in, and follow the trend.</p>
 <div class="tabs" role="tablist" id="tabs"></div>
 
 <section id="t-today">
+<div class="card" id="bn" hidden><b>Time for a backup</b><p class="sub" style="margin:4px 0 8px">Your check-ins are stored only in this browser and would be lost if its data were cleared. Backing up about once a week keeps them safe.</p><button class="btn pri" id="bk0">Back up now</button></div>
 <div class="card bar2"><label for="dt">Date</label><input type="date" id="dt"><span class="msg" id="st" style="margin:0 0 0 auto"></span></div>
+<div class="card"><h2>How settled do you feel?</h2><div id="comps"></div>
+<textarea id="nt" rows="2" maxlength="300" placeholder="Optional note: context, what is on your mind" style="margin-top:12px"></textarea></div>
 <div class="card gauge">
-<svg id="g" viewBox="0 0 300 170" width="100%" style="max-width:340px" role="img" aria-label="Safety gauge"></svg>
+<svg id="g" viewBox="0 0 300 170" width="100%" style="max-width:340px" role="img" aria-label="Calm gauge"></svg>
 <div class="score" id="sc">–</div><div class="label" id="lb"></div><div class="read" id="rd"></div>
 </div>
-<div class="card"><h2>Where the strain comes from</h2><div class="bar" id="bar"></div><div class="leg" id="leg"></div></div>
-<div class="card"><h2>How settled do you feel?</h2><div id="comps"></div>
-<textarea id="nt" rows="2" maxlength="300" placeholder="Optional note: context, triggers, what helped" style="margin-top:12px"></textarea>
-<div class="bar2" style="margin-top:12px"><button class="btn pri" id="sv">Save check-in</button><button class="btn" id="rm">Remove entry</button></div></div>
+<div class="card"><h2>Where care is needed most</h2><div class="bar" id="bar"></div><div class="leg" id="leg"></div></div>
+<div class="card" id="gd"></div>
+<div class="card"><h2>What helped me today</h2>
+<p class="sub">Small things count: a walk, a call, a quiet cup of tea. Describe how you did it, so you can repeat it on harder days.</p>
+<div id="al"></div>
+<input type="text" id="at" maxlength="80" placeholder="What did you do?" style="width:100%;margin-top:8px">
+<textarea id="ah" rows="3" maxlength="500" placeholder="How did you do it? Where, when, step by step, and how did it feel?" style="margin-top:8px"></textarea>
+<div class="bar2" style="margin-top:8px"><button class="btn" id="aa">Add to today</button></div></div>
+<div class="card bar2"><button class="btn pri" id="sv">Save check-in</button><button class="btn" id="rm">Remove entry</button></div>
 </section>
 
 <section id="t-cal" hidden>
 <div class="card"><div class="bar2" style="justify-content:space-between;margin-bottom:10px"><button class="btn sm" id="pm" aria-label="Previous month">‹</button><b id="mt"></b><button class="btn sm" id="nm" aria-label="Next month">›</button></div>
 <div class="cal" id="cal"></div><div class="sw" id="sw"></div></div>
-</section>
-
-<section id="t-trend" hidden>
-<div class="card"><div class="bar2"><select id="mx"></select><select id="rg"><option value="14">14 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></div>
+<div class="card"><h2>Over time</h2><div class="bar2"><select id="mx"></select><select id="rg"><option value="14">14 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></div>
 <div class="scroll"><svg id="ch" viewBox="0 0 600 240" width="100%" style="min-width:420px;color:var(--mut)"></svg></div>
 <div class="stat" id="stt"></div></div>
-<div class="card"><h2>Average share of strain in this period</h2><div class="leg" id="avg"></div></div>
+<div class="card"><h2>Average share of care needed in this period</h2><div class="leg" id="avg"></div></div>
+<div class="card"><h2>Things that helped</h2><div id="hl"></div></div>
 </section>
 
 <section id="t-src" hidden>
-<div class="card"><h2>Your sources</h2>
-<p class="sub">Keep it to the essentials (maximum 8). Describe each area positively, so that a higher feeling always means more peace and calm.</p>
+<div class="card"><h2>Your components</h2>
+<p class="sub">Components are the areas of life you rate each day. Keep them to the essentials (maximum 8) and describe each one positively, so that a higher feeling always means more peace and calm.</p>
 <div id="sl"></div>
-<div class="bar2" style="margin-top:12px"><input type="text" id="ns" maxlength="40" placeholder="New area, e.g. Time for myself"><input type="text" id="nx" maxlength="110" placeholder="One-sentence explanation" style="flex:1"><button class="btn pri" id="ad">Add</button></div>
+<div class="bar2" style="margin-top:12px"><input type="text" id="ns" maxlength="40" placeholder="New component, e.g. Time for myself"><input type="text" id="nx" maxlength="110" placeholder="One-sentence explanation" style="flex:1"><button class="btn pri" id="ad">Add</button></div>
 <div class="msg" id="sm"></div></div>
 <div class="card"><h2>Your data</h2>
-<p class="sub">Data is stored only in this browser. Use export to back it up or move it to another device.</p>
-<div class="bar2"><button class="btn" id="ex">Show export</button><button class="btn" id="im">Import pasted data</button><button class="btn" id="df">Restore default sources</button></div>
-<textarea id="io" rows="4" style="margin-top:10px" aria-label="Export or import data"></textarea><div class="msg" id="im2"></div></div>
+<p class="sub">Everything you enter is stored only in this browser and is lost if browser data is cleared. Download a backup about once a week, and restore it here whenever you need.</p>
+<div class="msg" id="lbk" style="margin:0 0 8px"></div>
+<div class="bar2"><button class="btn pri" id="bk1">Download backup</button><button class="btn" id="bk2">Restore from backup</button><button class="btn" id="ex">Download CSV</button></div>
+<input type="file" id="fi" accept=".json,application/json" hidden>
+<div class="msg" id="im2"></div><button class="btn" id="rp" hidden style="margin-top:8px">Replace current data with this backup</button>
+<details style="margin-top:10px"><summary class="msg">Copy or paste backup text</summary><textarea id="io" rows="4" style="margin-top:8px" aria-label="Backup text"></textarea><div class="bar2" style="margin-top:8px"><button class="btn sm" id="bp">Restore from pasted text</button></div></details>
+<p class="msg">The CSV file is for reading in Excel or sharing with a clinician. It cannot be restored. Use the backup file for that.</p></div>
 </section>
 
 <p class="note">This is a self-reflection and monitoring aid. It is not a diagnostic or treatment instrument. Consider sharing trends with your clinician. If you feel unsafe, contact a local crisis service.</p>
 </main>
 <script>
-var Z=[["Extreme anxiety",20,"#d64545"],["Anxious",40,"#ee8a3c"],["Uneasy",60,"#e6c84a"],["Steady",80,"#8fc46a"],["Safe",100,"#3fa56b"]];
+var Z=[["Needs care",20,"#d64545"],["Unsettled",40,"#ee8a3c"],["Neutral",60,"#e6c84a"],["Steady",80,"#8fc46a"],["Calm",100,"#3fa56b"]];
 var PAL=["#e4572e","#f29e4c","#e9c46a","#8ab17d","#4f9da6","#7b6fb0","#c06c9b","#6b8fb5"];
-var DEF=[["sleep","Enough sleep and regular meals","Rested most nights and eating at regular times."],["habits","No addictive habits","Free from drugs, alcohol, doomscrolling and other habits used to escape."],["body","Body feeling and sports","The body feels relaxed and strong, with regular movement or exercise."],["people","People and society","Feeling comfortable with people around you or online."],["work","Working environment","Workload and stress feel manageable, with clear limits and support."],["mind","Secure perspective and calm thoughts","Feeling secure about the future, with worries kept in proportion."]];
+var DEF=[["sleep","Enough sleep and regular meals","Rested most nights and eating at regular times."],["habits","No addictive habits","Free from drugs, alcohol, doomscrolling and other habits used to escape."],["body","Body feeling and sports","The body feels relaxed and strong, with regular movement or exercise."],["people","People and society","Feeling comfortable with people around you."],["work","Working environment","Workload and stress feel manageable, with clear limits and support."],["mind","Secure perspective and calm thoughts","Feeling secure about the future, with worries kept in proportion."]];
 function defs(){return DEF.map(function(d,i){return{id:d[0],name:d[1],d:d[2],c:PAL[i],w:3}})}
 var S={src:defs(),ent:{}},stor=true;
-try{var j=localStorage.getItem("asi.v2");if(j){var p=JSON.parse(j);if(p&&p.src&&p.ent)S=p}}catch(e){stor=false}
+try{var j=localStorage.getItem("asi.v2");if(j){var p=JSON.parse(j);if(p&&p.src&&p.ent)S=p;S.src.forEach(function(x){if(x.id=="people"&&x.d=="Feeling connected and accepted, in person and on social media.")x.d="Feeling comfortable with people around you."})}}catch(e){stor=false}
 function sv(){try{localStorage.setItem("asi.v2",JSON.stringify(S))}catch(e){}}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -102,27 +112,27 @@ var TD=iso(new Date()),D=TD,R={},CM=new Date();CM.setDate(1);
 function zone(i){return Z.filter(function(z){return i<=z[1]})[0]||Z[4]}
 function calc(r,w){var sl=0,mx=0,L={};for(var id in w){L[id]=(10-(r[id]==null?5:r[id]))*w[id];sl+=L[id];mx+=w[id]*10}return{idx:mx?Math.round(100-sl/mx*100):100,L:L,sl:sl}}
 function curW(){var w={};S.src.forEach(function(s){w[s.id]=s.w});return w}
-function nm(id){var s=S.src.filter(function(x){return x.id==id})[0];return s?s.name:"Removed source"}
+function nm(id){var s=S.src.filter(function(x){return x.id==id})[0];return s?s.name:"Removed component"}
 function col(id){var s=S.src.filter(function(x){return x.id==id})[0];return s?s.c:"#999"}
 function twice(b,t,f){var a=0;b.onclick=function(){if(!a){a=1;b.textContent="Click again to confirm";setTimeout(function(){a=0;b.textContent=t},3000)}else{a=0;b.textContent=t;f()}}}
 
 /* tabs */
-var T=[["today","Today"],["cal","Calendar"],["trend","Trends"],["src","Sources"]];
+var T=[["today","Today"],["cal","Calendar"],["src","Settings"]];
 T.forEach(function(t){var b=document.createElement("button");b.textContent=t[1];b.setAttribute("role","tab");b.id="b-"+t[0];b.onclick=function(){show(t[0])};$("tabs").appendChild(b)});
 function show(k){T.forEach(function(t){$("t-"+t[0]).hidden=t[0]!=k;$("b-"+t[0]).className=t[0]==k?"on":""});
-if(k=="today")loadDay();if(k=="cal")rCal();if(k=="trend")rTrend();if(k=="src")rSrc()}
+if(k=="today")loadDay();if(k=="cal"){rCal();rTrend();rH()}if(k=="src")rSrc()}
 
 /* gauge */
 function pt(a,r){var t=Math.PI*(1-a/100);return[150+r*Math.cos(t),150-r*Math.sin(t)]}
 function arc(a,b,r1,r2){return"M"+pt(a,r2)+"A"+r2+" "+r2+" 0 0 1 "+pt(b,r2)+"L"+pt(b,r1)+"A"+r1+" "+r1+" 0 0 0 "+pt(a,r1)+"Z"}
 var h="";Z.forEach(function(z,i){h+='<path d="'+arc(i*20+.6,z[1]-.6,100,135)+'" fill="'+z[2]+'"/>'});
-h+='<g id="nd" style="transition:transform .6s;transform-origin:150px 150px"><line x1="150" y1="150" x2="150" y2="48" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g><circle cx="150" cy="150" r="9" fill="currentColor"/><text x="14" y="168" font-size="11" fill="#888">Anxious</text><text x="286" y="168" font-size="11" fill="#888" text-anchor="end">Safe</text>';
+h+='<g id="nd" style="transition:transform .6s;transform-origin:150px 150px"><line x1="150" y1="150" x2="150" y2="48" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g><circle cx="150" cy="150" r="9" fill="currentColor"/><text x="14" y="168" font-size="11" fill="#888">Needs care</text><text x="286" y="168" font-size="11" fill="#888" text-anchor="end">Calm</text>';
 $("g").innerHTML=h;$("g").style.color="var(--tx)";
 
 /* today */
-function loadDay(){$("dt").value=D;$("dt").max=TD;var e=S.ent[D];R={};S.src.forEach(function(s){R[s.id]=e&&e.r[s.id]!=null?e.r[s.id]:5});$("nt").value=e&&e.note||"";$("st").textContent=e?"Saved entry":"Not saved yet";$("rm").hidden=!e;buildC();upd()}
+function loadDay(){$("dt").value=D;$("dt").max=TD;var e=S.ent[D];R={};S.src.forEach(function(s){R[s.id]=e&&e.r[s.id]!=null?e.r[s.id]:5});$("nt").value=e&&e.note||"";$("st").textContent=e?"Saved entry":"Not saved yet";$("rm").hidden=!e;A=e&&e.a?JSON.parse(JSON.stringify(e.a)):[];rA();buildC();upd();rBk()}
 function buildC(){var b=$("comps");b.innerHTML="";S.src.forEach(function(s){var e=document.createElement("div");e.className="comp";
-e.innerHTML='<div class="ch"><span class="dot" style="background:'+s.c+'"></span>'+esc(s.name)+'</div>'+(s.d?'<div class="desc">'+esc(s.d)+'</div>':'')+'<div class="lab">How it feels</div><input type="range" min="0" max="10" value="'+R[s.id]+'" aria-label="'+esc(s.name)+' how it feels"><div class="ends"><span>Struggling</span><span>Settled</span></div><div class="lab">How much it matters to me</div><input type="range" min="1" max="5" value="'+s.w+'" aria-label="'+esc(s.name)+' importance"><div class="ends"><span>Less</span><span>More</span></div>';
+e.innerHTML='<div class="ch"><span class="dot" style="background:'+s.c+'"></span>'+esc(s.name)+'</div>'+(s.d?'<div class="desc">'+esc(s.d)+'</div>':'')+'<div class="lab">How it feels</div><input type="range" min="0" max="10" value="'+R[s.id]+'" aria-label="'+esc(s.name)+' how it feels"><div class="ends"><span>Needs care</span><span>Settled</span></div><div class="lab">How much it matters to me</div><input type="range" min="1" max="5" value="'+s.w+'" aria-label="'+esc(s.name)+' importance"><div class="ends"><span>Less</span><span>More</span></div>';
 var i=e.querySelectorAll("input");i[0].oninput=function(){R[s.id]=+this.value;upd()};i[1].oninput=function(){s.w=+this.value;sv();upd()};b.appendChild(e)})}
 function upd(){var w=curW(),c=calc(R,w),z=zone(c.idx);$("sc").textContent=c.idx;var l=$("lb");l.textContent=z[0];l.style.color=z[2];
 $("nd").style.transform="rotate("+(c.idx*1.8-90)+"deg)";
@@ -130,9 +140,9 @@ var bar="",leg="",o=S.src.slice().sort(function(a,b){return c.L[b.id]-c.L[a.id]}
 S.src.forEach(function(s){var p=c.sl?c.L[s.id]/c.sl*100:0;bar+='<div style="width:'+p+'%;background:'+s.c+'"></div>'});
 o.forEach(function(s){leg+='<div><span class="dot" style="background:'+s.c+'"></span>'+esc(s.name)+'<span class="p">'+(c.sl?Math.round(c.L[s.id]/c.sl*100):0)+'%</span></div>'});
 $("bar").innerHTML=bar;$("leg").innerHTML=leg;
-$("rd").textContent=!S.src.length?"Add a source in the Sources tab.":c.sl?"Most strain right now: "+o[0].name+". Small steps in this area may help most.":"Everything feels settled today."}
+$("rd").textContent="Weighted by what matters most to you.";guide(c,o)}
 $("dt").onchange=function(){if(this.value&&this.value<=TD){D=this.value;loadDay()}};
-$("sv").onclick=function(){var w=curW(),c=calc(R,w);S.ent[D]={r:JSON.parse(JSON.stringify(R)),w:w,idx:c.idx,note:$("nt").value.trim()};sv();$("st").textContent=stor?"Saved":"Saved (not persistent in this browser)";$("rm").hidden=false};
+$("sv").onclick=function(){var w=curW(),c=calc(R,w);S.ent[D]={r:JSON.parse(JSON.stringify(R)),w:w,idx:c.idx,note:$("nt").value.trim(),a:A.slice()};sv();$("st").textContent=stor?"Saved":"Saved (not persistent in this browser)";$("rm").hidden=false;rBk()};
 twice($("rm"),"Remove entry",function(){delete S.ent[D];sv();loadDay()});
 
 /* calendar */
@@ -147,7 +157,7 @@ $("sw").innerHTML=Z.map(function(z){return'<span><i class="dot" style="backgroun
 
 /* trends */
 $("mx").onchange=$("rg").onchange=function(){rTrend()};
-function rTrend(){var cur=$("mx").value||"all";$("mx").innerHTML='<option value="all">Overall safety index</option>'+S.src.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+"</option>"}).join("");$("mx").value=cur;if(!$("mx").value)$("mx").value="all";
+function rTrend(){var cur=$("mx").value||"all";$("mx").innerHTML='<option value="all">Overall score</option>'+S.src.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+"</option>"}).join("");$("mx").value=cur;if(!$("mx").value)$("mx").value="all";
 var k=$("mx").value,N=+$("rg").value,all=k=="all",ym=100,days=[],t=new Date();for(var i=N-1;i>=0;i--){var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i);days.push(iso(d))}
 var L=44,Rr=590,Tp=12,B=200,pts=[],sum=0,ct=0,lo=null,sh={},ts=0;
 days.forEach(function(d,i){var e=S.ent[d];if(!e)return;var v=all?e.idx:(e.r[k]==null?null:e.r[k]*10);if(v==null)return;pts.push([L+(Rr-L)*(N>1?i/(N-1):.5),B-(B-Tp)*v/ym,v,d]);sum+=v;ct++;if(lo==null||v<lo)lo=v;
@@ -163,17 +173,61 @@ $("stt").innerHTML='<div><b>'+ct+'</b>check-ins</div><div><b>'+(ct?(sum/ct).toFi
 var ids=Object.keys(sh).sort(function(a,b){return sh[b]-sh[a]});$("avg").innerHTML=ids.length?ids.map(function(id){return'<div><span class="dot" style="background:'+col(id)+'"></span>'+esc(nm(id))+'<span class="p">'+Math.round(sh[id]/ts*100)+"%</span></div>"}).join(""):'<span class="msg">Nothing recorded yet.</span>'}
 
 /* sources */
-function rSrc(){var b=$("sl");b.innerHTML="";S.src.forEach(function(s,i){var r=document.createElement("div");r.className="srcrow";
+function rSrc(){$("lbk").textContent="Last backup: "+(S.lb||"never");var b=$("sl");b.innerHTML="";S.src.forEach(function(s,i){var r=document.createElement("div");r.className="srcrow";
 r.innerHTML='<span class="dot" style="background:'+s.c+'"></span><input type="text" maxlength="40" value="'+esc(s.name)+'" aria-label="Name"><button class="btn sm">Remove</button><input class="dsc" type="text" maxlength="110" value="'+esc(s.d||"")+'" placeholder="One-sentence explanation" aria-label="Explanation">';
 var q=r.querySelectorAll("input");q[0].onchange=function(){if(this.value.trim()){s.name=this.value.trim();sv()}else this.value=s.name};q[1].onchange=function(){s.d=this.value.trim();sv()};
 twice(r.querySelector("button"),"Remove",function(){S.src.splice(i,1);sv();rSrc()});b.appendChild(r)});
-$("sm").textContent=S.src.length>=8?"Maximum of 8 sources reached.":S.src.length<2?"Tip: two or more sources give a more useful breakdown.":"Past entries keep their data when a source is removed."}
+$("sm").textContent=S.src.length>=8?"Maximum of 8 components reached.":S.src.length<2?"Tip: two or more components give a more useful breakdown.":"Past entries keep their data when a component is removed."}
 $("ad").onclick=function(){var v=$("ns").value.trim();if(!v||S.src.length>=8)return;var used=S.src.map(function(s){return s.c}),c=PAL.filter(function(x){return used.indexOf(x)<0})[0]||PAL[0];
 S.src.push({id:"s"+Date.now().toString(36),name:v,d:$("nx").value.trim(),c:c,w:3});$("ns").value=$("nx").value="";sv();rSrc()};
 $("ns").onkeydown=function(e){if(e.key=="Enter")$("ad").click()};
-$("ex").onclick=function(){$("io").value=JSON.stringify(S);$("io").select();$("im2").textContent="Copy this text and keep it somewhere safe."};
-$("im").onclick=function(){try{var p=JSON.parse($("io").value);if(!p.src||!p.ent)throw 0;S=p;sv();rSrc();$("im2").textContent="Imported."}catch(e){$("im2").textContent="That text is not valid exported data."}};
-twice($("df"),"Restore default sources",function(){S.src=defs();sv();rSrc()});
+function cv(x){x=String(x==null?"":x);if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'}
+function csv(){var ids=[],nz={},ds=Object.keys(S.ent).sort();S.src.forEach(function(s){ids.push(s.id);nz[s.id]=s.name});
+ds.forEach(function(d){for(var id in S.ent[d].w)if(ids.indexOf(id)<0){ids.push(id);nz[id]="Removed component ("+id+")"}});
+var hd=["Date"];ids.forEach(function(id){hd.push(nz[id]+" - feeling (0-10)",nz[id]+" - weight (1-5)")});hd.push("Total score (0-100)","Note","What helped");
+var rows=[hd.map(cv).join(",")];
+ds.forEach(function(d){var e=S.ent[d],row=[d];ids.forEach(function(id){row.push(e.w[id]==null?"":(e.r[id]==null?5:e.r[id]),e.w[id]==null?"":e.w[id])});row.push(e.idx,e.note||"",(e.a||[]).map(function(a){return a.t+(a.h?": "+a.h:"")}).join(" | "));rows.push(row.map(cv).join(","))});
+return rows.join("\r\n")}
+function dl(t,n,m,b){try{var o=new Blob([(b?"\ufeff":"")+t],{type:m}),a=document.createElement("a");a.href=URL.createObjectURL(o);a.download=n;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+$("ex").onclick=function(){if(!Object.keys(S.ent).length){$("im2").textContent="No check-ins saved yet.";return}dl(csv(),"calm-compass-"+TD+".csv","text/csv;charset=utf-8",1);$("im2").textContent="CSV created. It is for reading in Excel or sharing, and cannot be restored. Use Download backup for a restorable copy."};
+function bk(){S.lb=TD;sv();var t=JSON.stringify({app:"calm-compass",v:2,exported:new Date().toISOString(),lb:TD,src:S.src,ent:S.ent});$("io").value=t;dl(t,"calm-compass-backup-"+TD+".json","application/json");$("im2").textContent="Backup created. Keep the file somewhere safe, such as cloud storage or an email to yourself. If the download did not start, copy the text under “Copy or paste backup text”.";$("lbk").textContent="Last backup: "+TD;rBk()}
+function rBk(){var n=Object.keys(S.ent).length,old=!S.lb||(Date.parse(TD)-Date.parse(S.lb))/864e5>7;$("bn").hidden=!(n&&old)}
+var PEND=null;
+function chk(t){try{var p=JSON.parse(t);if(!p||!Array.isArray(p.src)||!p.ent||typeof p.ent!="object")return null;
+p.src=p.src.filter(function(s){return s&&typeof s.id=="string"&&typeof s.name=="string"}).map(function(s,i){return{id:s.id,name:s.name,d:s.d||"",c:s.c||PAL[i%8],w:Math.min(5,Math.max(1,+s.w||3))}});
+for(var d in p.ent){var e=p.ent[d];if(!e||typeof e.r!="object"||typeof e.w!="object")delete p.ent[d]}
+return p}catch(x){return null}}
+function pre(t){var p=chk(t);if(!p){PEND=null;$("rp").hidden=true;$("im2").textContent="This does not look like a Calm Compass backup.";return}
+PEND=p;var ds=Object.keys(p.ent).sort();$("im2").textContent="Backup found: "+ds.length+" check-ins"+(ds.length?" ("+ds[0]+" to "+ds[ds.length-1]+")":"")+" and "+p.src.length+" components. Restoring replaces the data currently in this browser.";$("rp").hidden=false}
+$("bk1").onclick=bk;$("bk0").onclick=bk;
+$("bk2").onclick=function(){$("fi").click()};
+$("fi").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){pre(r.result)};r.readAsText(f);this.value=""};
+$("bp").onclick=function(){pre($("io").value)};
+$("rp").onclick=function(){if(!PEND)return;S={src:PEND.src,ent:PEND.ent,lb:PEND.lb||TD};PEND=null;sv();$("rp").hidden=true;$("im2").textContent="Backup restored.";rSrc();rBk()};
+var A=[];
+var TIPS={
+sleep:["Sleep and regular meals are the base layer. When they slip, everything else feels heavier.",["Set a fixed wind-down time tonight and keep the phone out of reach for the last 30 minutes.","Eat one proper meal at a regular hour today, even a simple one.","Keep caffeine to the morning."]],
+habits:["Habits used to escape give short relief, but they often raise unease later.",["When the urge comes, wait 10 minutes and do something else with your hands.","Move the app or item out of easy reach for today.","Plan one replacement activity for your usual trigger time."]],
+body:["A tense, inactive body keeps you on alert. Gentle movement and slow breathing help it settle.",["Breathe in for 4 and out for 6, for two minutes.","Take a 10-minute walk, preferably outdoors.","Stretch your neck and shoulders for a few minutes."]],
+people:["Connection helps regulate emotion, while isolation and comparison can weigh on it.",["Send a short message to one person you trust.","Take a break from the feeds that leave you feeling worse.","Plan one low-pressure meet-up this week."]],
+work:["Pressure feels lighter when it is visible and divided into parts.",["List everything on your mind, then choose the single most important task.","Schedule one real break and keep it.","Name one limit, or ask for help with one item."]],
+mind:["Worry loops shrink when they are written down and sorted by what you can influence.",["Write the worry in one sentence, then ask: can I act on it today?","Set a 10-minute “worry window” and postpone worries outside it.","Name five things you can see around you to return to the present."]]};
+var GEN=["This area has the most room for care today.",["Pick the smallest possible step in this area and do it today.","Ask yourself what would make it 10% better.","Decide when and where you will do it."]];
+function ul(a){return'<ul style="margin:6px 0 0;padding-left:20px">'+a.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul>"}
+function lastAct(){var ds=Object.keys(S.ent).filter(function(d){return d!=D&&S.ent[d].a&&S.ent[d].a.length}).sort();if(!ds.length)return null;var d=ds[ds.length-1];return{d:d,t:S.ent[d].a[0].t}}
+function guide(c,o){var m=$("gd");if(!S.src.length){m.innerHTML='<h2>Guidance</h2><div class="msg">Add a component in the Settings tab to receive guidance.</div>';return}
+var z=c.idx,top=o[0],best=S.src.slice().sort(function(a,b){return R[b.id]-R[a.id]})[0],T=TIPS[top.id]||GEN,
+prev=Object.keys(S.ent).filter(function(d){return d<D}).sort().slice(-2).map(function(d){return S.ent[d].idx}),
+low=z<=40&&prev.length==2&&prev.every(function(x){return x<=40}),r=lastAct(),h;
+if(z<=40)h="<h2>Recovery: a good moment to invest in yourself</h2><p>A lower score is useful information, and it is when small, steady actions make the biggest difference. Start where care is needed most: <b>"+esc(top.name)+"</b>.</p><p>"+esc(T[0])+"</p>"+ul(T[1]);
+else if(z<=60)h="<h2>Hold steady</h2><p>Things are fairly balanced. Keep your routines and avoid adding new pressure. For a small improvement, focus on <b>"+esc(top.name)+"</b>.</p><p>"+esc(T[0])+"</p>"+ul(T[1].slice(0,2));
+else h="<h2>Consolidate: protect what is working</h2><p>A good day is worth banking. Use this steadiness to make harder days easier later.</p>"+ul(["Write down below what helped today and how you did it, so you can repeat it.","Prepare ahead: schedule rest, simplify next week, or ask for support before you need it.","Protect your base of sleep and regular meals, and avoid overcommitting just because you feel strong."])+"<p>Your strongest area today: <b>"+esc(best.name)+"</b>. Keep doing what supports it.</p>";
+if(z<=60&&r)h+="<p>Something that helped you before: <b>"+esc(r.t)+"</b> ("+r.d+").</p>";
+if(low)h+="<p>Your last few check-ins have all been in the lower range. Consider talking with someone you trust or a health professional, especially if this continues or affects daily life. This tool cannot assess or diagnose.</p>";
+m.innerHTML=h}
+function rA(){var b=$("al");b.innerHTML="";A.forEach(function(a,i){var r=document.createElement("div");r.className="srcrow";r.style.alignItems="flex-start";r.innerHTML='<div style="flex:1"><b>'+esc(a.t)+'</b><div class="desc">'+esc(a.h).replace(/\n/g,"<br>")+'</div></div><button class="btn sm">Delete</button>';r.querySelector("button").onclick=function(){A.splice(i,1);rA();$("st").textContent="Unsaved changes"};b.appendChild(r)})}
+$("aa").onclick=function(){var t=$("at").value.trim();if(!t)return;A.push({t:t,h:$("ah").value.trim()});$("at").value=$("ah").value="";rA();$("st").textContent="Unsaved changes"};
+function rH(){var h="",n=0;Object.keys(S.ent).sort().reverse().forEach(function(d){(S.ent[d].a||[]).forEach(function(a){if(n++<8)h+='<div class="srcrow" style="display:block"><div class="desc">'+d+"</div><b>"+esc(a.t)+'</b><div class="desc">'+esc(a.h).replace(/\n/g,"<br>")+"</div></div>"})});$("hl").innerHTML=h||'<span class="msg">Nothing recorded yet. Add what helped you in the Today tab.</span>'}
 show("today");
 </script>
 </body>
