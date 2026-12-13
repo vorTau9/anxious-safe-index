@@ -89,6 +89,8 @@ textarea{width:100%;resize:vertical}
 <p class="sub">Everything you enter is stored only in this browser and is lost if browser data is cleared. Download a backup about once a week, and restore it here whenever you need.</p>
 <div class="msg" id="lbk" style="margin:0 0 8px"></div>
 <div class="bar2"><button class="btn pri" id="bk1">Download backup</button><button class="btn" id="bk2">Restore from backup</button><button class="btn" id="ex">Download CSV</button></div>
+<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:14px"><input type="checkbox" id="au" style="margin-top:4px"><span>Also download a backup file every time I save a check-in (recommended)</span></label>
+<div class="msg" id="lkb" hidden>Chrome or Edge on a computer can also write your data to a file you choose, at every save. <button class="btn sm" id="lk">Link backup file</button> <span id="lkn"></span></div>
 <input type="file" id="fi" accept=".json,application/json" hidden>
 <div class="msg" id="im2"></div><button class="btn" id="rp" hidden style="margin-top:8px">Replace current data with this backup</button>
 <details style="margin-top:10px"><summary class="msg">Copy or paste backup text</summary><textarea id="io" rows="4" style="margin-top:8px" aria-label="Backup text"></textarea><div class="bar2" style="margin-top:8px"><button class="btn sm" id="bp">Restore from pasted text</button></div></details>
@@ -104,7 +106,7 @@ var DEF=[["sleep","Enough sleep and regular meals","Rested most nights and eatin
 function defs(){return DEF.map(function(d,i){return{id:d[0],name:d[1],d:d[2],c:PAL[i],w:3}})}
 var S={src:defs(),ent:{}},stor=true;
 try{var j=localStorage.getItem("asi.v2");if(j){var p=JSON.parse(j);if(p&&p.src&&p.ent)S=p;S.src.forEach(function(x){if(x.id=="people"&&x.d=="Feeling connected and accepted, in person and on social media.")x.d="Feeling comfortable with people around you."})}}catch(e){stor=false}
-function sv(){try{localStorage.setItem("asi.v2",JSON.stringify(S))}catch(e){}}
+function sv(){try{localStorage.setItem("asi.v2",JSON.stringify(S));return 1}catch(e){return 0}}
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
@@ -142,7 +144,11 @@ o.forEach(function(s){leg+='<div><span class="dot" style="background:'+s.c+'"></
 $("bar").innerHTML=bar;$("leg").innerHTML=leg;
 $("rd").textContent="Weighted by what matters most to you.";guide(c,o)}
 $("dt").onchange=function(){if(this.value&&this.value<=TD){D=this.value;loadDay()}};
-$("sv").onclick=function(){var w=curW(),c=calc(R,w);S.ent[D]={r:JSON.parse(JSON.stringify(R)),w:w,idx:c.idx,note:$("nt").value.trim(),a:A.slice()};sv();$("st").textContent=stor?"Saved":"Saved (not persistent in this browser)";$("rm").hidden=false;rBk()};
+$("sv").onclick=function(){var w=curW(),c=calc(R,w);S.ent[D]={r:JSON.parse(JSON.stringify(R)),w:w,idx:c.idx,note:$("nt").value.trim(),a:A.slice()};var ok=sv();$("rm").hidden=false;try{navigator.storage.persist()}catch(e){}
+var t=[];if(!ok)t.push("this browser could not store it, please download a backup");
+if(S.auto!==false){bk(1);t.push("backup file downloaded")}
+$("st").textContent="Saved"+(t.length?" · "+t.join(" · "):"");rBk();
+if(FH)wr().then(function(k){if(k)$("st").textContent+=" · written to linked file"})};
 twice($("rm"),"Remove entry",function(){delete S.ent[D];sv();loadDay()});
 
 /* calendar */
@@ -173,7 +179,7 @@ $("stt").innerHTML='<div><b>'+ct+'</b>check-ins</div><div><b>'+(ct?(sum/ct).toFi
 var ids=Object.keys(sh).sort(function(a,b){return sh[b]-sh[a]});$("avg").innerHTML=ids.length?ids.map(function(id){return'<div><span class="dot" style="background:'+col(id)+'"></span>'+esc(nm(id))+'<span class="p">'+Math.round(sh[id]/ts*100)+"%</span></div>"}).join(""):'<span class="msg">Nothing recorded yet.</span>'}
 
 /* sources */
-function rSrc(){$("lbk").textContent="Last backup: "+(S.lb||"never");var b=$("sl");b.innerHTML="";S.src.forEach(function(s,i){var r=document.createElement("div");r.className="srcrow";
+function rSrc(){$("lbk").textContent="Last backup: "+(S.lb||"never");$("au").checked=S.auto!==false;rLk();var b=$("sl");b.innerHTML="";S.src.forEach(function(s,i){var r=document.createElement("div");r.className="srcrow";
 r.innerHTML='<span class="dot" style="background:'+s.c+'"></span><input type="text" maxlength="40" value="'+esc(s.name)+'" aria-label="Name"><button class="btn sm">Remove</button><input class="dsc" type="text" maxlength="110" value="'+esc(s.d||"")+'" placeholder="One-sentence explanation" aria-label="Explanation">';
 var q=r.querySelectorAll("input");q[0].onchange=function(){if(this.value.trim()){s.name=this.value.trim();sv()}else this.value=s.name};q[1].onchange=function(){s.d=this.value.trim();sv()};
 twice(r.querySelector("button"),"Remove",function(){S.src.splice(i,1);sv();rSrc()});b.appendChild(r)});
@@ -190,7 +196,7 @@ ds.forEach(function(d){var e=S.ent[d],row=[d];ids.forEach(function(id){row.push(
 return rows.join("\r\n")}
 function dl(t,n,m,b){try{var o=new Blob([(b?"\ufeff":"")+t],{type:m}),a=document.createElement("a");a.href=URL.createObjectURL(o);a.download=n;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 $("ex").onclick=function(){if(!Object.keys(S.ent).length){$("im2").textContent="No check-ins saved yet.";return}dl(csv(),"calm-compass-"+TD+".csv","text/csv;charset=utf-8",1);$("im2").textContent="CSV created. It is for reading in Excel or sharing, and cannot be restored. Use Download backup for a restorable copy."};
-function bk(){S.lb=TD;sv();var t=JSON.stringify({app:"calm-compass",v:2,exported:new Date().toISOString(),lb:TD,src:S.src,ent:S.ent});$("io").value=t;dl(t,"calm-compass-backup-"+TD+".json","application/json");$("im2").textContent="Backup created. Keep the file somewhere safe, such as cloud storage or an email to yourself. If the download did not start, copy the text under “Copy or paste backup text”.";$("lbk").textContent="Last backup: "+TD;rBk()}
+function bk(q){S.lb=TD;sv();var t=bkText();$("io").value=t;dl(t,"calm-compass-backup-"+TD+".json","application/json");if(!q)$("im2").textContent="Backup created. Keep the file somewhere safe, such as cloud storage or an email to yourself. If the download did not start, copy the text under “Copy or paste backup text”.";$("lbk").textContent="Last backup: "+TD;rBk()}
 function rBk(){var n=Object.keys(S.ent).length,old=!S.lb||(Date.parse(TD)-Date.parse(S.lb))/864e5>7;$("bn").hidden=!(n&&old)}
 var PEND=null;
 function chk(t){try{var p=JSON.parse(t);if(!p||!Array.isArray(p.src)||!p.ent||typeof p.ent!="object")return null;
@@ -199,11 +205,11 @@ for(var d in p.ent){var e=p.ent[d];if(!e||typeof e.r!="object"||typeof e.w!="obj
 return p}catch(x){return null}}
 function pre(t){var p=chk(t);if(!p){PEND=null;$("rp").hidden=true;$("im2").textContent="This does not look like a Calm Compass backup.";return}
 PEND=p;var ds=Object.keys(p.ent).sort();$("im2").textContent="Backup found: "+ds.length+" check-ins"+(ds.length?" ("+ds[0]+" to "+ds[ds.length-1]+")":"")+" and "+p.src.length+" components. Restoring replaces the data currently in this browser.";$("rp").hidden=false}
-$("bk1").onclick=bk;$("bk0").onclick=bk;
+$("bk1").onclick=function(){bk()};$("bk0").onclick=function(){bk()};
 $("bk2").onclick=function(){$("fi").click()};
 $("fi").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){pre(r.result)};r.readAsText(f);this.value=""};
 $("bp").onclick=function(){pre($("io").value)};
-$("rp").onclick=function(){if(!PEND)return;S={src:PEND.src,ent:PEND.ent,lb:PEND.lb||TD};PEND=null;sv();$("rp").hidden=true;$("im2").textContent="Backup restored.";rSrc();rBk()};
+$("rp").onclick=function(){if(!PEND)return;S={src:PEND.src,ent:PEND.ent,lb:PEND.lb||TD,auto:S.auto};PEND=null;sv();$("rp").hidden=true;$("im2").textContent="Backup restored.";rSrc();rBk()};
 var A=[];
 var TIPS={
 sleep:["Sleep and regular meals are the base layer. When they slip, everything else feels heavier.",["Set a fixed wind-down time tonight and keep the phone out of reach for the last 30 minutes.","Eat one proper meal at a regular hour today, even a simple one.","Keep caffeine to the morning."]],
@@ -228,6 +234,14 @@ m.innerHTML=h}
 function rA(){var b=$("al");b.innerHTML="";A.forEach(function(a,i){var r=document.createElement("div");r.className="srcrow";r.style.alignItems="flex-start";r.innerHTML='<div style="flex:1"><b>'+esc(a.t)+'</b><div class="desc">'+esc(a.h).replace(/\n/g,"<br>")+'</div></div><button class="btn sm">Delete</button>';r.querySelector("button").onclick=function(){A.splice(i,1);rA();$("st").textContent="Unsaved changes"};b.appendChild(r)})}
 $("aa").onclick=function(){var t=$("at").value.trim();if(!t)return;A.push({t:t,h:$("ah").value.trim()});$("at").value=$("ah").value="";rA();$("st").textContent="Unsaved changes"};
 function rH(){var h="",n=0;Object.keys(S.ent).sort().reverse().forEach(function(d){(S.ent[d].a||[]).forEach(function(a){if(n++<8)h+='<div class="srcrow" style="display:block"><div class="desc">'+d+"</div><b>"+esc(a.t)+'</b><div class="desc">'+esc(a.h).replace(/\n/g,"<br>")+"</div></div>"})});$("hl").innerHTML=h||'<span class="msg">Nothing recorded yet. Add what helped you in the Today tab.</span>'}
+var FH=null;
+function bkText(){return JSON.stringify({app:"calm-compass",v:2,exported:new Date().toISOString(),lb:TD,src:S.src,ent:S.ent})}
+function dbh(m,v){return new Promise(function(res){try{var q=indexedDB.open("asi-h",1);q.onupgradeneeded=function(){q.result.createObjectStore("h")};q.onsuccess=function(){var t=q.result.transaction("h",m=="set"?"readwrite":"readonly"),st=t.objectStore("h"),r=m=="set"?st.put(v,"f"):st.get("f");r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)}};q.onerror=function(){res(null)}}catch(e){res(null)}})}
+async function wr(){if(!FH)return false;try{var p=await FH.queryPermission({mode:"readwrite"});if(p!="granted")p=await FH.requestPermission({mode:"readwrite"});if(p!="granted")return false;var w=await FH.createWritable();await w.write(bkText());await w.close();return true}catch(e){return false}}
+function rLk(){$("lkb").hidden=!window.showSaveFilePicker;$("lkn").textContent=FH?"Linked: "+FH.name:""}
+$("lk").onclick=async function(){try{var h=await showSaveFilePicker({suggestedName:"calm-compass-backup.json",types:[{description:"Backup",accept:{"application/json":[".json"]}}]});FH=h;await dbh("set",h);rLk();var ok=await wr();$("im2").textContent=ok?"Linked. Your data is now written to this file every time you save a check-in.":"Linked, but the file could not be written yet."}catch(e){}};
+$("au").onchange=function(){S.auto=this.checked;sv()};
+dbh("get").then(function(h){FH=h||null;rLk()});
 show("today");
 </script>
 </body>
