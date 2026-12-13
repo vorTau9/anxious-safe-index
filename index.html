@@ -53,7 +53,7 @@ textarea{width:100%;resize:vertical}
 <div class="card" id="bn" hidden><b>Time for a backup</b><p class="sub" style="margin:4px 0 8px">Your check-ins are stored only in this browser and would be lost if its data were cleared. Backing up about once a week keeps them safe.</p><button class="btn pri" id="bk0">Back up now</button></div>
 <div class="card bar2"><label for="dt">Date</label><input type="date" id="dt"><span class="msg" id="st" style="margin:0 0 0 auto"></span></div>
 <div class="card"><h2>How settled do you feel?</h2><div id="comps"></div>
-<textarea id="nt" rows="2" maxlength="300" placeholder="Optional note: context, what is on your mind" style="margin-top:12px"></textarea></div>
+</div>
 <div class="card gauge">
 <svg id="g" viewBox="0 0 300 170" width="100%" style="max-width:340px" role="img" aria-label="Calm gauge"></svg>
 <div class="score" id="sc">–</div><div class="label" id="lb"></div><div class="read" id="rd"></div>
@@ -132,7 +132,7 @@ h+='<g id="nd" style="transition:transform .6s;transform-origin:150px 150px"><li
 $("g").innerHTML=h;$("g").style.color="var(--tx)";
 
 /* today */
-function loadDay(){$("dt").value=D;$("dt").max=TD;var e=S.ent[D];R={};S.src.forEach(function(s){R[s.id]=e&&e.r[s.id]!=null?e.r[s.id]:5});$("nt").value=e&&e.note||"";$("st").textContent=e?"Saved entry":"Not saved yet";$("rm").hidden=!e;A=e&&e.a?JSON.parse(JSON.stringify(e.a)):[];rA();buildC();upd();rBk()}
+function loadDay(){$("dt").value=D;$("dt").max=TD;var e=S.ent[D];R={};S.src.forEach(function(s){R[s.id]=e&&e.r[s.id]!=null?e.r[s.id]:5});$("st").textContent=e?"Saved entry":"Not saved yet";$("rm").hidden=!e;A=e&&e.a?JSON.parse(JSON.stringify(e.a)):[];rA();buildC();upd();rBk()}
 function buildC(){var b=$("comps");b.innerHTML="";S.src.forEach(function(s){var e=document.createElement("div");e.className="comp";
 e.innerHTML='<div class="ch"><span class="dot" style="background:'+s.c+'"></span>'+esc(s.name)+'</div>'+(s.d?'<div class="desc">'+esc(s.d)+'</div>':'')+'<div class="lab">How it feels</div><input type="range" min="0" max="10" value="'+R[s.id]+'" aria-label="'+esc(s.name)+' how it feels"><div class="ends"><span>Needs care</span><span>Settled</span></div><div class="lab">How much it matters to me</div><input type="range" min="1" max="5" value="'+s.w+'" aria-label="'+esc(s.name)+' importance"><div class="ends"><span>Less</span><span>More</span></div>';
 var i=e.querySelectorAll("input");i[0].oninput=function(){R[s.id]=+this.value;upd()};i[1].oninput=function(){s.w=+this.value;sv();upd()};b.appendChild(e)})}
@@ -144,7 +144,7 @@ o.forEach(function(s){leg+='<div><span class="dot" style="background:'+s.c+'"></
 $("bar").innerHTML=bar;$("leg").innerHTML=leg;
 $("rd").textContent="Weighted by what matters most to you.";guide(c,o)}
 $("dt").onchange=function(){if(this.value&&this.value<=TD){D=this.value;loadDay()}};
-$("sv").onclick=function(){var w=curW(),c=calc(R,w);S.ent[D]={r:JSON.parse(JSON.stringify(R)),w:w,idx:c.idx,note:$("nt").value.trim(),a:A.slice()};var ok=sv();$("rm").hidden=false;try{navigator.storage.persist()}catch(e){}
+$("sv").onclick=function(){var w=curW(),c=calc(R,w);S.ent[D]={r:JSON.parse(JSON.stringify(R)),w:w,idx:c.idx,a:A.slice()};var ok=sv();$("rm").hidden=false;try{navigator.storage.persist()}catch(e){}
 var t=[];if(!ok)t.push("this browser could not store it, please download a backup");
 if(S.auto!==false){bk(1);t.push("backup file downloaded")}
 $("st").textContent="Saved"+(t.length?" · "+t.join(" · "):"");rBk();
@@ -190,9 +190,9 @@ $("ns").onkeydown=function(e){if(e.key=="Enter")$("ad").click()};
 function cv(x){x=String(x==null?"":x);if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'}
 function csv(){var ids=[],nz={},ds=Object.keys(S.ent).sort();S.src.forEach(function(s){ids.push(s.id);nz[s.id]=s.name});
 ds.forEach(function(d){for(var id in S.ent[d].w)if(ids.indexOf(id)<0){ids.push(id);nz[id]="Removed component ("+id+")"}});
-var hd=["Date"];ids.forEach(function(id){hd.push(nz[id]+" - feeling (0-10)",nz[id]+" - weight (1-5)")});hd.push("Total score (0-100)","Note","What helped");
+var hd=["Date"];ids.forEach(function(id){hd.push(nz[id]+" - feeling (0-10)",nz[id]+" - weight (1-5)")});hd.push("Total score (0-100)","What helped");
 var rows=[hd.map(cv).join(",")];
-ds.forEach(function(d){var e=S.ent[d],row=[d];ids.forEach(function(id){row.push(e.w[id]==null?"":(e.r[id]==null?5:e.r[id]),e.w[id]==null?"":e.w[id])});row.push(e.idx,e.note||"",(e.a||[]).map(function(a){return a.t+(a.h?": "+a.h:"")}).join(" | "));rows.push(row.map(cv).join(","))});
+ds.forEach(function(d){var e=S.ent[d],row=[d];ids.forEach(function(id){row.push(e.w[id]==null?"":(e.r[id]==null?5:e.r[id]),e.w[id]==null?"":e.w[id])});row.push(e.idx,(e.a||[]).map(function(a){return a.t+(a.h?": "+a.h:"")}).join(" | "));rows.push(row.map(cv).join(","))});
 return rows.join("\r\n")}
 function dl(t,n,m,b){try{var o=new Blob([(b?"\ufeff":"")+t],{type:m}),a=document.createElement("a");a.href=URL.createObjectURL(o);a.download=n;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 $("ex").onclick=function(){if(!Object.keys(S.ent).length){$("im2").textContent="No check-ins saved yet.";return}dl(csv(),"calm-compass-"+TD+".csv","text/csv;charset=utf-8",1);$("im2").textContent="CSV created. It is for reading in Excel or sharing, and cannot be restored. Use Download backup for a restorable copy."};
