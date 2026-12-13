@@ -86,15 +86,15 @@ textarea{width:100%;resize:vertical}
 <div class="bar2" style="margin-top:12px"><input type="text" id="ns" maxlength="40" placeholder="New component, e.g. Time for myself"><input type="text" id="nx" maxlength="110" placeholder="One-sentence explanation" style="flex:1"><button class="btn pri" id="ad">Add</button></div>
 <div class="msg" id="sm"></div></div>
 <div class="card"><h2>Your data</h2>
-<p class="sub">Everything you enter is stored only in this browser and is lost if browser data is cleared. Download a backup about once a week, and restore it here whenever you need.</p>
+<p class="sub">Everything you enter is stored only in this browser and is lost if browser data is cleared. Download a backup regularly, and restore it here whenever you need.</p>
 <div class="msg" id="lbk" style="margin:0 0 8px"></div>
-<div class="bar2"><button class="btn pri" id="bk1">Download backup</button><button class="btn" id="bk2">Restore from backup</button><button class="btn" id="ex">Download CSV</button></div>
+<div class="bar2"><button class="btn pri" id="bk1">Download backup</button><button class="btn" id="bk2">Restore from backup</button></div>
 <label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:14px"><input type="checkbox" id="au" style="margin-top:4px"><span>Also download a backup file every time I save a check-in (recommended)</span></label>
 <div class="msg" id="lkb" hidden>Chrome or Edge on a computer can also write your data to a file you choose, at every save. <button class="btn sm" id="lk">Link backup file</button> <span id="lkn"></span></div>
 <input type="file" id="fi" accept=".json,application/json" hidden>
 <div class="msg" id="im2"></div><button class="btn" id="rp" hidden style="margin-top:8px">Replace current data with this backup</button>
 <details style="margin-top:10px"><summary class="msg">Copy or paste backup text</summary><textarea id="io" rows="4" style="margin-top:8px" aria-label="Backup text"></textarea><div class="bar2" style="margin-top:8px"><button class="btn sm" id="bp">Restore from pasted text</button></div></details>
-<p class="msg">The CSV file is for reading in Excel or sharing with a clinician. It cannot be restored. Use the backup file for that.</p></div>
+<div style="margin-top:12px"><button class="btn" id="ex">Download CSV</button></div><p class="msg">The CSV file is for reading in Excel or sharing with a clinician.</p></div>
 </section>
 
 <p class="note">This is a self-reflection and monitoring aid. It is not a diagnostic or treatment instrument. Consider sharing trends with your clinician. If you feel unsafe, contact a local crisis service.</p>
